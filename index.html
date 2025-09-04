@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQ Chatbot</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .chat-container {
+      width: 400px;
+      height: 500px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-header {
+      background: #007bff;
+      color: white;
+      text-align: center;
+      padding: 12px;
+      font-size: 18px;
+    }
+    .chat-box {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+    }
+    .message {
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 8px;
+      max-width: 70%;
+      clear: both;
+    }
+    .user {
+      background: #007bff;
+      color: white;
+      margin-left: auto;
+    }
+    .bot {
+      background: #f1f1f1;
+      color: black;
+      margin-right: auto;
+    }
+    .chat-input {
+      display: flex;
+      border-top: 1px solid #ddd;
+    }
+    .chat-input input {
+      flex: 1;
+      border: none;
+      padding: 12px;
+      font-size: 14px;
+    }
+    .chat-input button {
+      background: #007bff;
+      border: none;
+      color: white;
+      padding: 12px 16px;
+      cursor: pointer;
+    }
+    .chat-input button:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">🤖 FAQ Chatbot</div>
+    <div class="chat-box" id="chatBox"></div>
+    <div class="chat-input">
+      <input type="text" id="userInput" placeholder="Ask me anything...">
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    // Example FAQ dataset
+    const faqs = [
+      { q: "What is your return policy?", a: "You can return any product within 30 days for a full refund." },
+      { q: "Do you offer free shipping?", a: "Yes, we offer free shipping on orders over $50." },
+      { q: "How can I track my order?", a: "You can track your order using the tracking link sent to your email." },
+      { q: "What payment methods do you accept?", a: "We accept credit cards, debit cards, PayPal, and UPI." },
+      { q: "How do I contact customer support?", a: "You can reach us at support@example.com or call 1800-123-456." }
+    ];
+
+    const chatBox = document.getElementById("chatBox");
+
+    // Function to add messages to chat
+    function addMessage(text, sender) {
+      const msg = document.createElement("div");
+      msg.classList.add("message", sender);
+      msg.innerText = text;
+      chatBox.appendChild(msg);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // Function to calculate similarity between two strings
+    function similarity(str1, str2) {
+      str1 = str1.toLowerCase().split(" ");
+      str2 = str2.toLowerCase().split(" ");
+      let common = str1.filter(word => str2.includes(word));
+      return common.length / Math.max(str1.length, str2.length);
+    }
+
+    // Function to find best matching FAQ
+    function getBestAnswer(userQuestion) {
+      let bestMatch = { score: 0, answer: "Sorry, I don't know the answer to that." };
+      faqs.forEach(faq => {
+        let score = similarity(userQuestion, faq.q);
+        if (score > bestMatch.score) {
+          bestMatch = { score, answer: faq.a };
+        }
+      });
+      return bestMatch.answer;
+    }
+
+    // Function to handle sending message
+    function sendMessage() {
+      const input = document.getElementById("userInput");
+      const userText = input.value.trim();
+      if (userText === "") return;
+
+      addMessage(userText, "user");
+      input.value = "";
+
+      // Bot response
+      setTimeout(() => {
+        const botReply = getBestAnswer(userText);
+        addMessage(botReply, "bot");
+      }, 500);
+    }
+  </script>
+</body>
+</html>
